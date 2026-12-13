@@ -19,9 +19,10 @@ public sealed class ReplicateOpenApiClientUtil : IReplicateOpenApiClientUtil
 
     public ReplicateOpenApiClientUtil(IReplicateOpenApiHttpClient httpClientUtil, IConfiguration _)
     {
-        _client = new AsyncSingleton<ReplicateOpenApiClient>(async token =>
+        _client = new AsyncSingleton<ReplicateOpenApiClient>(httpClientUtil, static async (state, token) =>
         {
-            HttpClient httpClient = await httpClientUtil.Get(token).NoSync();
+            var clientProvider = (IReplicateOpenApiHttpClient)state;
+            HttpClient httpClient = await clientProvider.Get(token).NoSync();
 
             var requestAdapter = new HttpClientRequestAdapter(new AnonymousAuthenticationProvider(), httpClient: httpClient)
             {

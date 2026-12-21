@@ -15,6 +15,7 @@ namespace Soenneker.Replicate.OpenApiClientUtil;
 /// <inheritdoc cref="IReplicateOpenApiClientUtil" />
 public sealed class ReplicateOpenApiClientUtil : IReplicateOpenApiClientUtil
 {
+    private static readonly AnonymousAuthenticationProvider _authenticationProvider = new();
     private readonly AsyncSingleton<ReplicateOpenApiClient> _client;
 
     public ReplicateOpenApiClientUtil(IReplicateOpenApiHttpClient httpClientUtil, IConfiguration _)
@@ -24,7 +25,7 @@ public sealed class ReplicateOpenApiClientUtil : IReplicateOpenApiClientUtil
             var clientProvider = (IReplicateOpenApiHttpClient)state;
             HttpClient httpClient = await clientProvider.Get(token).NoSync();
 
-            var requestAdapter = new HttpClientRequestAdapter(new AnonymousAuthenticationProvider(), httpClient: httpClient)
+            var requestAdapter = new HttpClientRequestAdapter(_authenticationProvider, httpClient: httpClient)
             {
                 BaseUrl = httpClient.BaseAddress!.ToString().TrimEnd('/')
             };
